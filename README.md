@@ -119,8 +119,8 @@ This creates a ZIP file: `submission-<your-username>-<date>.zip`.
 - If the file name ends with `-anonymous`, the submission **will not be accepted**.
 - Ensure your git author name is set correctly:
   ```bash
-  git config user.name "Your Name"
-  git config user.email "your.email@example.com"
+  git config user.name "Rohan Kumar"
+  git config user.email "rohankumarmenu@gmail.com"
   ```
 - Commit your changes before running the task.
 

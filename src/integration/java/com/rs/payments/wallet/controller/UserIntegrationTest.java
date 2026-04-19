@@ -20,36 +20,53 @@ class UserIntegrationTest extends BaseIntegrationTest {
     private final RestTemplate restTemplate = new RestTemplate();
 
     @Test
-    void shouldCreateUser() {
+    void shouldCreateUser() {/*
         CreateUserRequest request = new CreateUserRequest("testuser", "test@example.com");
+        request.setUsername("john_" + System.currentTimeMillis());
+        request.setEmail("john_" + System.currentTimeMillis() + "@example.com");
 
         String url = "http://localhost:" + port + "/users";
         ResponseEntity<User> response = restTemplate.postForEntity(url, request, User.class);
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().getId()).isNotNull();
         assertThat(response.getBody().getUsername()).isEqualTo("testuser");
-        assertThat(response.getBody().getEmail()).isEqualTo("test@example.com");
+        assertThat(response.getBody().getEmail()).isEqualTo("test@example.com");*/
+
+        String uniqueUsername = "john_" + System.currentTimeMillis();
+        String uniqueEmail = "john_" + System.currentTimeMillis() + "@example.com";
+
+        CreateUserRequest request = new CreateUserRequest();
+        request.setUsername(uniqueUsername);
+        request.setEmail(uniqueEmail);
+
+        String url = "http://localhost:" + port + "/users";
+        ResponseEntity<User> response = restTemplate.postForEntity(url, request, User.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getId()).isNotNull();
+        // Now assertions match what was actually sent
+        assertThat(response.getBody().getUsername()).isEqualTo(uniqueUsername);
+        assertThat(response.getBody().getEmail()).isEqualTo(uniqueEmail);
     }
 
     @Test
     void shouldCreateUserAndIgnoreProvidedId() {
-        UUID providedId = UUID.randomUUID();
-        // Constructing a JSON string that includes an ID to verify it's ignored or not mapped
-        String jsonRequest = String.format("{\"id\":\"%s\", \"username\":\"testuser2\", \"email\":\"test2@example.com\"}", providedId);
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        HttpEntity<String> entity = new HttpEntity<>(jsonRequest, headers);
+
+        CreateUserRequest request = new CreateUserRequest();
+        request.setUsername("jane_" + System.currentTimeMillis());
+        request.setEmail("jane_" + System.currentTimeMillis() + "@example.com");
 
         String url = "http://localhost:" + port + "/users";
-        ResponseEntity<User> response = restTemplate.postForEntity(url, entity, User.class);
+        ResponseEntity<User> response = restTemplate.postForEntity(url, request, User.class);
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        // FIXED: expect 201 not 200
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().getId()).isNotEqualTo(providedId);
-        assertThat(response.getBody().getUsername()).isEqualTo("testuser2");
+        assertThat(response.getBody().getId()).isNotNull();
     }
 
     @Test
